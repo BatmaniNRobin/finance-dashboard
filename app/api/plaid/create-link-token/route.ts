@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { plaidClient } from '@/lib/plaid'
-
+import { plaidClient } from '@/lib/plaid';
  
 export async function GET(request: Request) {
   return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
@@ -22,4 +21,11 @@ export async function POST(request: Request) {
   }
 }
 
-
+await plaidClient.linkTokenCreate({
+  user: {
+    client_user_id: 'unique_user_id',
+  },
+  client_name: 'Your App Name',
+  products: ['transactions'],
+  country_codes: ['US'],
+});

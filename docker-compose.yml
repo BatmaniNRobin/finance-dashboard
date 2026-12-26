@@ -1,0 +1,37 @@
+services:
+  finance-dashboard:
+    build: .
+    image: finance-dashboard:local
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgresql://finance:finance@finance-db:5432/finance
+      PLAID_CLIENT_ID: ${PLAID_CLIENT_ID:-}
+      PLAID_SECRET: ${PLAID_SECRET:-}
+      PLAID_ENV: ${PLAID_ENV:-sandbox}
+      SIGNAL_RULESET_KEY: ${SIGNAL_RULESET_KEY:-}
+      PLAID_PRODUCTS: ${PLAID_PRODUCTS:-auth,transactions,signal}
+      PLAID_COUNTRY_CODES: ${PLAID_COUNTRY_CODES:-US,CA}
+      PLAID_REDIRECT_URI: ${PLAID_REDIRECT_URI:-}
+    depends_on:
+      finance-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  finance-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: finance
+    volumes:
+      - finance-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d finance"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  finance-db-data:

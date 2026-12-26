@@ -1,12 +1,16 @@
 // Make connection to PLAID API
 
-const { Configuration, PlaidApi, PlaidEnvironments } = require('plaid');
+import { Configuration, PlaidApi, PlaidEnvironments } from "plaid";
 
 const PLAID_CLIENT_ID = process.env.PLAID_CLIENT_ID;
 const PLAID_SECRET = process.env.PLAID_SECRET;
-const PLAID_ENV = process.env.PLAID_ENV || 'sandbox';
+const PLAID_ENV = (process.env.PLAID_ENV || 'sandbox').toLowerCase();
 
 // Find your API keys in the Dashboard (https://dashboard.plaid.com/account/keys)
+
+if (!PLAID_CLIENT_ID || !PLAID_SECRET) {
+  throw new Error("Missing PLAID_CLIENT_ID or PLAID_SECRET");
+}
 
 const configuration = new Configuration({
   basePath: PlaidEnvironments[PLAID_ENV],
@@ -14,7 +18,6 @@ const configuration = new Configuration({
     headers: {
       'PLAID-CLIENT-ID': PLAID_CLIENT_ID,
       'PLAID-SECRET': PLAID_SECRET,
-      'Plaid-Version': '2020-09-14',
     },
   },
 });
